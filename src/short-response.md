@@ -15,12 +15,12 @@ For example, a `Notification` and an `EmailNotification` have an inheritance rel
 
 ### Response 1
 
-1. Your response...
-2. Your response...
-3. Your response...
-4. Your response...
-5. Your response...
-6. Your response...
+1. This is composition as a house can have many rooms, rather than a house being a type of room.
+2. This is inheritance because a bicycle is a type of vehicle and does not contain vehicles.
+3. This is composition as a school can have many teachers and a school is not a type of teacher. 
+4. This is inheritance because a penguin does not contain a bird but is a type of bird.
+5. This is composition due to an order having many order items, and an order is  separate from an order item.
+6. This is inheritance as a checking account is a possible bank account type, and a checking account does not hold bank accounts.
 
 ---
 
@@ -34,9 +34,9 @@ b) In the `Library` class from Problem 2, the `books` and `checkedOut` arrays ar
 
 ### Response 2
 
-a) Your response...
+a) The reason to make a property private is so the property cannot be accessed outside of the class. Otherwise, a property can be mutated in a way that conflicts with the functionality and can cause errors. 
 
-b) Your response...
+b) These two properties are made private as modifying `books` and `checkedOut` can cause the `books` array to have books added or removed outside of the class and have books checked out that are already checked out for `checkedOut`. The `name` property can be modified outside of the class as it has no ties with how the `Library` class functions, so modification of the property does not affect functionality. 
 
 ---
 
@@ -80,12 +80,51 @@ c) Explain why the `withdraw` method in the original code has a logic flaw, and 
 
 ### Response 3
 
-a) Your response...
+a) The properties that should be made private are the `balance` and `transactions` properties. This is because as shown, the `balance` can be modified outside of the class and cause errors around the value that `balance` holds. Similarly, the `transactions` property can have its array modified to remove history of transactions. 
 
-b) Your rewritten class...
+b) Here's how to rewrite the `BankAccount` class so `balance` and `transactions` cannot be modified:
 
 ```js
-// Write your fixed BankAccount class here
+class BankAccount {
+    #balance = 0;
+    #transactions = [];
+    constructor(ownerName, initialBalance) {
+        this.ownerName = ownerName;
+        this.#balance = initialBalance;
+    }
+
+    get balance() {
+        return this.#balance
+    }
+
+    get transactions() {
+        return [...this.#transactions]
+    }
+    deposit(amount) {
+        this.#balance += amount;
+        this.#transactions.push({ type: 'deposit', amount });
+    }
+
+    withdraw(amount) {
+        if (this.#balance < amount) {
+            console.log("Invalid amount")
+            return
+        } else {
+            this.#balance -= amount;
+            this.#transactions.push({ type: 'withdrawal', amount });
+        }
+    }
+}
+
+const account = new BankAccount("Alice", 1000);
+
+account.balance = 1000000;
+console.log(account.balance) // 1000 (wasn't mutated!)
+account.deposit(500)
+account.transactions = [];
+console.log(account.transactions) // [{type: 'deposit', 500}] (also wasn't mutated!)
+account.withdraw(10000) // Invalid amount
+console.log(account.balance) // 1500 (Money was not withdrawn)
 ```
 
-c) Your response...
+c) Additionally, in the initial functionality of `withdraw()`, a negative amount could be obtained by withdrawing more than the balance of the account instance had as there was no check to stop so. In the rewritten code, a message now will be thrown if you attempt to do so, and no money will be withdrawn. 
